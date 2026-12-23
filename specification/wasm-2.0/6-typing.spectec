@@ -697,10 +697,11 @@ rule Module_ok:
   -- (Start_ok: C |- start : OK)?
   -- (Export_ok: C |- export : nm xt)*
   ----
-  -- if |imt* mt*| <= 1
+  -- var imt : memtype
+  -- if |imt* ++ mt*| <= 1
   -- if $disjoint_(name, nm*)
   ----
-  -- if C = {TYPES ft'*, FUNCS ift* ft*, GLOBALS igt* gt*, TABLES itt* tt*, MEMS imt* mt*, ELEMS rt*, DATAS OK^n, REFS x*}
+  -- if C = {TYPES ft'*, FUNCS ift* ft*, GLOBALS igt* gt*, TABLES itt* tt*, MEMS imt* mt*, ELEMS rt*, DATAS OK^n, REFS x*} 
   ----
   -- if C' = {TYPES ft'*, FUNCS ift* ft*, GLOBALS igt*, TABLES itt* tt*, MEMS imt* mt*, REFS x*}
   -- if x* = $funcidx_nonfuncs(global* mem* table* elem* export*)
@@ -709,3 +710,4 @@ rule Module_ok:
   -- if igt* = $globalsxt(ixt*)
   -- if itt* = $tablesxt(ixt*)
   -- if imt* = $memsxt(ixt*)
+
