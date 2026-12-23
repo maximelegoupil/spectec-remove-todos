@@ -673,7 +673,7 @@ rule Externidx_ok/mem:
 syntax nonfuncs = global* mem* table* elem* export*
 def $funcidx_nonfuncs(nonfuncs) : funcidx*  hint(show $funcidx(%)) hint(macro "freefuncidx")
 def $funcidx_nonfuncs(global* mem* table* elem* export*) =
-  $funcidx_module(MODULE eps eps eps global* mem* table* eps eps elem* eps export*)
+  $funcidx_module(MODULE eps eps eps global* table* mem* elem* eps eps export*)
 
 
 ;; Modules proper
