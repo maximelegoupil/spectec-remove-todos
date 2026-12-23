@@ -173,7 +173,7 @@ def $free_valtype(BOT) = {}
 
 def $free_resulttype(valtype*) = $free_list($free_valtype(valtype)*)
 
-def $free_globaltype(mut? valtype) = $free_valtype(valtype)
+def $free_globaltype(mut valtype) = $free_valtype(valtype)
 
 def $free_memtype(limits PAGE) = {}
  
@@ -197,7 +197,6 @@ def $free_moduletype(externtype_1* -> externtype_2*) =
 
 def $free_shape(shape) : free
 def $free_blocktype(blocktype) : free
-def $free_catch(catch) : free
 
 def $free_instr(instr) : free
 def $free_block(instr*) : free
@@ -208,9 +207,6 @@ def $free_shape(lanetype X dim) = $free_lanetype(lanetype)
 
 def $free_blocktype(_RESULT valtype?) = $free_opt($free_valtype(valtype)?)
 def $free_blocktype(_IDX typeidx) = $free_typeidx(typeidx)
-
-def $free_catch(CATCH_ALL labelidx) = $free_labelidx(labelidx)
-def $free_catch(CATCH_ALL_REF labelidx) = $free_labelidx(labelidx)
 
 def $free_instr(NOP) = {}
 def $free_instr(UNREACHABLE) = {}
@@ -247,7 +243,6 @@ def $free_instr(VVTERNOP vectype vvternop) = $free_vectype(vectype)
 def $free_instr(VVTESTOP vectype vvtestop) = $free_vectype(vectype)
 def $free_instr(VUNOP shape vunop) = $free_shape(shape)
 def $free_instr(VBINOP shape vbinop) = $free_shape(shape)
-def $free_instr(VTERNOP shape vternop) = $free_shape(shape)
 def $free_instr(VTESTOP shape vtestop) = $free_shape(shape)
 def $free_instr(VRELOP shape vrelop) = $free_shape(shape)
 def $free_instr(VSHIFTOP ishape vshiftop) = $free_shape(ishape)
@@ -257,8 +252,6 @@ def $free_instr(VSHUFFLE bshape laneidx*) = $free_shape(bshape)
 def $free_instr(VEXTUNOP ishape_1 ishape_2 vextunop) =
   $free_shape(ishape_1) ++ $free_shape(ishape_2)
 def $free_instr(VEXTBINOP ishape_1 ishape_2 vextbinop) =
-  $free_shape(ishape_1) ++ $free_shape(ishape_2)
-def $free_instr(VEXTTERNOP ishape_1 ishape_2 vextternop) =
   $free_shape(ishape_1) ++ $free_shape(ishape_2)
 def $free_instr(VNARROW ishape_1 ishape_2 sx) =
   $free_shape(ishape_1) ++ $free_shape(ishape_2)
@@ -290,25 +283,24 @@ def $free_instr(TABLE.INIT tableidx elemidx) =
   $free_tableidx(tableidx) ++ $free_elemidx(elemidx)
 def $free_instr(ELEM.DROP elemidx) = $free_elemidx(elemidx)
 
-def $free_instr(LOAD numtype loadop? memidx memarg) =
-  $free_numtype(numtype) ++ $free_memidx(memidx)
-def $free_instr(STORE numtype storeop? memidx memarg) =
-  $free_numtype(numtype) ++ $free_memidx(memidx)
-def $free_instr(VLOAD vectype vloadop? memidx memarg) =
-  $free_vectype(vectype) ++ $free_memidx(memidx)
-def $free_instr(VLOAD_LANE vectype sz memidx memarg laneidx) =
-  $free_vectype(vectype) ++ $free_memidx(memidx)
-def $free_instr(VSTORE vectype memidx memarg) =
-  $free_vectype(vectype) ++ $free_memidx(memidx)
-def $free_instr(VSTORE_LANE vectype sz memidx memarg laneidx) =
-  $free_vectype(vectype) ++ $free_memidx(memidx)
-def $free_instr(MEMORY.SIZE memidx) = $free_memidx(memidx)
-def $free_instr(MEMORY.GROW memidx) = $free_memidx(memidx)
-def $free_instr(MEMORY.FILL memidx) = $free_memidx(memidx)
-def $free_instr(MEMORY.COPY memidx_1 memidx_2) =
-  $free_memidx(memidx_1) ++ $free_memidx(memidx_2)
-def $free_instr(MEMORY.INIT memidx dataidx) =
-  $free_memidx(memidx) ++ $free_dataidx(dataidx)
+def $free_instr(LOAD numtype loadop? memarg) =
+  $free_numtype(numtype)
+def $free_instr(STORE numtype storeop? memarg) =
+  $free_numtype(numtype)
+def $free_instr(VLOAD vectype vloadop? memarg) =
+  $free_vectype(vectype)
+def $free_instr(VLOAD_LANE vectype sz memarg laneidx) =
+  $free_vectype(vectype)
+def $free_instr(VSTORE vectype memarg) =
+  $free_vectype(vectype)
+def $free_instr(VSTORE_LANE vectype sz memarg laneidx) =
+  $free_vectype(vectype)
+def $free_instr(MEMORY.SIZE) = {}
+def $free_instr(MEMORY.GROW) = {}
+def $free_instr(MEMORY.FILL) = {}
+def $free_instr(MEMORY.COPY) = {}
+def $free_instr(MEMORY.INIT dataidx) =
+  $free_dataidx(dataidx)
 def $free_instr(DATA.DROP dataidx) = $free_dataidx(dataidx)
 
 
@@ -323,6 +315,9 @@ def $free_block(instr*) = free[.LABELS = $shift_labelidxs(free.LABELS)]
 
 def $free_expr(instr*) = $free_list($free_instr(instr)*)
 
+def $free_functype(functype) : free
+def $free_functype(resulttype1 -> resulttype2) =
+    $free_resulttype(resulttype1) ++ $free_resulttype(resulttype2)
 
 
 
@@ -341,7 +336,6 @@ def $free_import(import) : free
 def $free_export(export) : free
 def $free_module(module) : free
 
-
 def $free_type(TYPE functype) = $free_functype(functype)
 
 def $free_global(GLOBAL globaltype expr) =
@@ -349,8 +343,8 @@ def $free_global(GLOBAL globaltype expr) =
 
 def $free_mem(MEMORY memtype) = $free_memtype(memtype)
 
-def $free_table(TABLE tabletype expr) =
-  $free_tabletype(tabletype) ++ $free_expr(expr)
+def $free_table(TABLE tabletype) =
+  $free_tabletype(tabletype)
 
 def $free_local(LOCAL t) = $free_valtype(t)
 
@@ -415,9 +409,9 @@ def $dataidx_expr(in*) = $dataidx_instrs(in*)
 def $dataidx_func(func) : dataidx*  hint(show $dataidx(%))
 def $dataidx_func(FUNC x loc* e) = $dataidx_expr(e)
 
-def $dataidx_funcs(func*) : dataidx*  hint(show $dataidx(%))
-def $dataidx_funcs(eps) = eps
-def $dataidx_funcs(func func'*) = $dataidx_func(func) $dataidx_funcs(func'*)
+def $dataidx_funcs_old(func*) : dataidx*  hint(show $dataidx(%))
+def $dataidx_funcs_old(eps) = eps
+def $dataidx_funcs_old(func func'*) = $dataidx_func(func) $dataidx_funcs(func'*)
 
 
 ;;
